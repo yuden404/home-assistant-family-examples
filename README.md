@@ -2,7 +2,7 @@
 
 Free examples. Generic entity names. Copy, rename, test.
 
-Disclosure: these examples come from my paid course, The Family Home That Runs Itself. 76 text lessons, $29, one payment, no video, no money back guarantee. Full lesson list before buying: https://rokach8.gumroad.com/l/wyszfm
+Disclosure: these examples come from my paid course, The Family Home That Runs Itself. 76 text lessons, regular price $29, one payment, no video, no money back guarantee. Holiday sale until December 31, 2026: 60% off applied automatically, final price $11.60. Readers of this repo get an extra 15% on the holiday price with code `GITHUB15`, final price $9.86. Gumroad does not stack discount codes, so `GITHUB15` is set to 66% off the regular price until December 31, 2026. Same final price, no math needed. Full lesson list before buying: https://rokach8.gumroad.com/l/wyszfm/GITHUB15
 
 ## Examples
 
