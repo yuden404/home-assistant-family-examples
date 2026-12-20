@@ -1,0 +1,115 @@
+# Gradual kids morning ramp, from my real system with generic names.
+# School days: music starts at 07:15, light and shutter rise in steps
+# over 20 minutes, done by 07:35. A skip toggle per room skips the
+# whole room and mutes its speaker, for sick days and holidays.
+# Rename every entity to yours. Test it on a weekend first.
+
+input_boolean:
+  child_a_morning_skip:
+    name: "Child A morning skip"
+    icon: mdi:bed-clock
+
+script:
+  child_a_gradual_morning:
+    alias: "Child A: gradual morning ramp"
+    mode: single
+    sequence:
+      # Skip means skip. No music, no light, no shutter.
+      - if:
+          - condition: state
+            entity_id: input_boolean.child_a_morning_skip
+            state: "on"
+        then:
+          - service: media_player.volume_mute
+            target:
+              entity_id: media_player.child_a_room_speaker
+            data:
+              is_volume_muted: true
+          - stop: "Skipped for today"
+      # Step 0: music on, low. Light at 10 percent, warm.
+      - service: media_player.volume_set
+        target:
+          entity_id: media_player.child_a_room_speaker
+        data:
+          volume_level: 0.25
+      - service: media_player.play_media
+        target:
+          entity_id: media_player.child_a_room_speaker
+        data:
+          media_content_type: music
+          media_content_id: "YOUR_MORNING_PLAYLIST_OR_RADIO"
+      - service: light.turn_on
+        target:
+          entity_id: light.child_a_room_ceiling
+        data:
+          brightness_pct: 10
+          color_temp_kelvin: 2700
+          transition: 60
+      - delay: "00:07:00"
+      # Step 1: shutter a third open, light to 40 percent.
+      - service: cover.set_cover_position
+        target:
+          entity_id: cover.child_a_room_shutter
+        data:
+          position: 33
+      - service: light.turn_on
+        target:
+          entity_id: light.child_a_room_ceiling
+        data:
+          brightness_pct: 40
+          transition: 120
+      - delay: "00:07:00"
+      # Step 2: shutter two thirds, light to 70 percent.
+      - service: cover.set_cover_position
+        target:
+          entity_id: cover.child_a_room_shutter
+        data:
+          position: 66
+      - service: light.turn_on
+        target:
+          entity_id: light.child_a_room_ceiling
+        data:
+          brightness_pct: 70
+          color_temp_kelvin: 3500
+          transition: 120
+      - delay: "00:06:00"
+      # Step 3: fully open, day mode. Total elapsed: 20 minutes.
+      - service: cover.set_cover_position
+        target:
+          entity_id: cover.child_a_room_shutter
+        data:
+          position: 100
+      - service: light.turn_on
+        target:
+          entity_id: light.child_a_room_ceiling
+        data:
+          brightness_pct: 100
+          color_temp_kelvin: 4000
+          transition: 60
+
+automation:
+  - alias: "Child A: morning ramp on school days"
+    trigger:
+      - platform: time
+        at: "07:15:00"
+    condition:
+      # Replace with your own school day sensor if you have one.
+      # A workday sensor is the simple version.
+      - condition: state
+        entity_id: binary_sensor.workday
+        state: "on"
+    action:
+      - service: script.child_a_gradual_morning
+
+  # Optional: a dashboard button that runs the same ramp on demand,
+  # for weekends. Point a button card at script.child_a_gradual_morning,
+  # or trigger it from a physical button like this.
+  - alias: "Child A: gradual day mode button"
+    trigger:
+      - platform: state
+        entity_id: event.child_a_room_button
+    condition:
+      - condition: template
+        value_template: "{{ trigger.to_state.attributes.event_type == 'single_press' }}"
+    action:
+      - service: script.child_a_gradual_morning
