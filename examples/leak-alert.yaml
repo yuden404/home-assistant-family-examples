@@ -1,0 +1,41 @@
+# Leak alert for both adults, plus a night water flow check.
+# Rename every entity to yours. Name sensors by place, not by model.
+# The message uses the friendly name, so "Leak: washing machine" sends
+# a half asleep adult to the right room.
+automation:
+  - alias: "Leak: alert both adults"
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.leak_kitchen_sink
+          - binary_sensor.leak_washing_machine
+          - binary_sensor.leak_water_heater
+        to: "on"
+    action:
+      - service: notify.mobile_app_your_phone
+        data:
+          title: "Leak detected"
+          message: "{{ trigger.to_state.attributes.friendly_name }} is wet."
+      - service: notify.mobile_app_partner_phone
+        data:
+          title: "Leak detected"
+          message: "{{ trigger.to_state.attributes.friendly_name }} is wet."
+
+  # Second witness: flow above a small threshold, for 30 minutes,
+  # while the house is in night mode. Tune the threshold from a normal
+  # week of your own meter data first. Units depend on your meter.
+  - alias: "Water: unexpected night flow"
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.water_flow
+        above: 2
+        for: "00:30:00"
+    condition:
+      - condition: state
+        entity_id: input_boolean.night_mode
+        state: "on"
+    action:
+      - service: notify.mobile_app_your_phone
+        data:
+          title: "Water running at night"
+          message: "Flow has been above 2 L/min for 30 minutes."

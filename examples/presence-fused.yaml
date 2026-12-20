@@ -1,0 +1,46 @@
+# Fused presence. One phone is not presence.
+# GPS is good at zones and bad at "still in the house".
+# Wi-Fi association is the opposite. Fuse them, add guest mode,
+# and give the result a delay_off so a phone hopping between
+# access points does not empty the house.
+# Test for a week in observe only mode before you trust it.
+template:
+  - trigger:
+      - platform: state
+        entity_id:
+          - person.parent_one
+          - person.parent_two
+          - device_tracker.parent_one_wifi
+          - device_tracker.parent_two_wifi
+          - input_boolean.guest_mode
+    binary_sensor:
+      - name: Someone home fused
+        unique_id: someone_home_fused
+        device_class: occupancy
+        delay_off: "00:10:00"
+        state: >
+          {{ is_state('person.parent_one', 'home')
+             or is_state('person.parent_two', 'home')
+             or is_state('device_tracker.parent_one_wifi', 'home')
+             or is_state('device_tracker.parent_two_wifi', 'home')
+             or is_state('input_boolean.guest_mode', 'on') }}
+        attributes:
+          sources_home: >
+            {{ ['person.parent_one', 'person.parent_two',
+                'device_tracker.parent_one_wifi',
+                'device_tracker.parent_two_wifi']
+               | select('is_state', 'home') | list }}
+
+  # Occupancy never turns the house away. It only blocks away actions.
+  - trigger:
+      - platform: state
+        entity_id: binary_sensor.hallway_motion
+        to: "on"
+      - platform: state
+        entity_id: media_player.living_room_tv
+        to: "playing"
+    binary_sensor:
+      - name: House occupied recently
+        unique_id: house_occupied_recently
+        delay_off: "00:30:00"
+        state: "true"
