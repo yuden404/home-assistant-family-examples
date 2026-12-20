@@ -1,0 +1,24 @@
+# Mosquito slayer on at sunset, off at sunrise
+# From my real setup. Generic entity names, rename to yours.
+# Why: a dumb plug load that only matters after dark.
+# No schedule to maintain, the sun does the timing.
+automation:
+  - alias: "Mosquito slayer on at sunset"
+    trigger:
+      - platform: sun
+        event: sunset
+    action:
+      - service: switch.turn_on
+        target:
+          entity_id: switch.mosquito_slayer
+    mode: single
+
+  - alias: "Mosquito slayer off at sunrise"
+    trigger:
+      - platform: sun
+        event: sunrise
+    action:
+      - service: switch.turn_off
+        target:
+          entity_id: switch.mosquito_slayer
+    mode: single

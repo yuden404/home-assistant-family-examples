@@ -1,0 +1,23 @@
+# Armed but the lock is not locked
+# From my real setup. Arming and locking are separate systems.
+# This catches the gap: house armed, door still unlocked.
+# Generic entity names, rename to yours.
+automation:
+  - alias: "Alert when armed but unlocked"
+    trigger:
+      - platform: state
+        entity_id: alarm_control_panel.home
+        to: "armed_away"
+      - platform: state
+        entity_id: alarm_control_panel.home
+        to: "armed_home"
+    condition:
+      - condition: state
+        entity_id: lock.front_door
+        state: "unlocked"
+    action:
+      - service: notify.mobile_app_phone
+        data:
+          title: "House armed, door unlocked"
+          message: "The alarm is armed but the front door lock is open."
+    mode: single

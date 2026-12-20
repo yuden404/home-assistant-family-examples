@@ -1,0 +1,21 @@
+# Critical device stopped reporting
+# From my real setup, simplified. A short list of devices that must
+# never silently die: leak sensors, door contact, alarm sensors.
+# If one is unavailable for hours, say so once.
+# Generic entity names, rename to yours.
+automation:
+  - alias: "Critical sensor unavailable"
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.kitchen_leak
+          - binary_sensor.front_door_contact
+          - binary_sensor.entrance_motion
+        to: "unavailable"
+        for: "02:00:00"
+    action:
+      - service: notify.mobile_app_phone
+        data:
+          title: "Critical sensor offline"
+          message: "{{ trigger.to_state.attributes.friendly_name }} has been unavailable for 2 hours."
+    mode: single

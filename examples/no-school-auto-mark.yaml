@@ -1,0 +1,24 @@
+# No school today, marked automatically at 06:00
+# From my real setup. A helper that morning routines check,
+# set from the school calendar before anyone wakes up.
+# Generic entity names, rename to yours.
+automation:
+  - alias: "Mark no school today at 06:00"
+    trigger:
+      - platform: time
+        at: "06:00:00"
+    action:
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.school_day
+                state: "off"
+            sequence:
+              - service: input_boolean.turn_on
+                target:
+                  entity_id: input_boolean.no_school_today
+        default:
+          - service: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.no_school_today
+    mode: single

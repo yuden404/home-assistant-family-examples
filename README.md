@@ -10,6 +10,11 @@ Disclosure: these examples come from my paid course, The Family Home That Runs I
 2. `examples/presence-fused.yaml` - fused presence from GPS and Wi-Fi, with guest mode and a delay so the house does not empty itself by mistake.
 3. `examples/ai-agent-checklist.md` - what to check before you connect an AI agent to your home.
 4. `examples/gradual-morning-ramp.yaml` - a 20 minute kids morning ramp: music first, then light and shutter in three steps, with a per room skip toggle that also mutes the speaker.
+5. `examples/mosquito-slayer-sunset.yaml` - a plug load that only matters after dark, on at sunset, off at sunrise.
+6. `examples/auto-lock-backup-sensor.yaml` - auto-lock 30 seconds after the door closes, triggered by a cheap contact sensor backing up the lock sensor.
+7. `examples/armed-but-unlocked.yaml` - catches the gap between arming the house and locking the door.
+8. `examples/no-school-auto-mark.yaml` - a no-school helper set at 06:00 from the school calendar, before morning routines run.
+9. `examples/unavailable-watchdog.yaml` - critical sensors that must never silently die, one alert if one is unavailable for hours.
 
 ## Also from my system, free and open
 

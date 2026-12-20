@@ -1,0 +1,21 @@
+# Auto-lock 30 seconds after the door closes, with a backup sensor
+# From my real setup: the lock has its own door sensor, and a cheap
+# Aqara contact sensor backs it up. If the lock sensor misses the close,
+# the contact sensor still triggers the lock.
+# Generic entity names, rename to yours.
+automation:
+  - alias: "Lock 30 seconds after door closes"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.front_door_contact
+        to: "off"
+        for: "00:00:30"
+    condition:
+      - condition: state
+        entity_id: lock.front_door
+        state: "unlocked"
+    action:
+      - service: lock.lock
+        target:
+          entity_id: lock.front_door
+    mode: single
